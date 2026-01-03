@@ -33,7 +33,20 @@ export async function updateSession(request: NextRequest) {
   // 一个简单的错误可能导致用户被随机登出
   const {
     data: { user },
+    error,
   } = await supabase.auth.getUser();
+
+  // 如果刷新令牌失效，清除损坏的会话cookie
+  if (error?.code === "refresh_token_not_found" || error?.code === "session_not_found") {
+    // 清除所有 Supabase 认证相关的 cookies
+    const authCookies = request.cookies.getAll().filter(
+      (cookie) => cookie.name.includes("sb-") || cookie.name.includes("supabase")
+    );
+
+    authCookies.forEach((cookie) => {
+      supabaseResponse.cookies.delete(cookie.name);
+    });
+  }
 
   // 保护需要登录的路由
   if (
@@ -44,6 +57,7 @@ export async function updateSession(request: NextRequest) {
   ) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
+    url.searchParams.set("redirectTo", request.nextUrl.pathname);
     return NextResponse.redirect(url);
   }
 
