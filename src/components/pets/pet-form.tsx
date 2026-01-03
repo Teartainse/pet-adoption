@@ -26,12 +26,14 @@ export function PetForm({ pet }: PetFormProps) {
       ? await updatePet(pet.id, formData)
       : await createPet(formData);
 
+    setIsLoading(false);
+
     if (result.error) {
       setError(result.error);
-      setIsLoading(false);
     } else {
-      router.push("/dashboard/my-pets");
+      // 先刷新数据，再跳转到我的宠物页面
       router.refresh();
+      router.push("/dashboard/my-pets");
     }
   }
 
