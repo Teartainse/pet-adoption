@@ -70,7 +70,7 @@ export default async function HomePage() {
                   </svg>
                 </Button>
               </Link>
-              <Link href="/register">
+              <Link href="/dashboard/my-pets/new">
                 <Button variant="outline" size="lg" className="w-full sm:w-auto">
                   发布宠物
                 </Button>
@@ -272,7 +272,7 @@ export default async function HomePage() {
                 如果您有需要寻找新家的宠物，欢迎在平台发布信息，
                 帮助他们找到有爱的领养人
               </p>
-              <Link href="/register">
+              <Link href="/dashboard/my-pets/new">
                 <Button size="lg">立即发布</Button>
               </Link>
             </div>
