@@ -141,9 +141,11 @@ export default async function DashboardLayout({
       <Header />
       <div className="flex-1 flex">
         <Sidebar items={sidebarItems} title="用户中心" />
-        <main className="flex-1 p-6 bg-muted/30">{children}</main>
+        <div className="flex-1 flex flex-col">
+          <main className="flex-1 p-6 bg-muted/30">{children}</main>
+          <Footer />
+        </div>
       </div>
-      <Footer />
     </div>
   );
 }

@@ -29,9 +29,9 @@ export function Sidebar({ items, title }: SidebarProps) {
             key={item.href}
             href={item.href}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
               pathname === item.href
-                ? "bg-primary text-primary-foreground"
+                ? "bg-primary text-white"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
           >
