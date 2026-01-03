@@ -18,12 +18,16 @@ export function FavoriteButton({ petId, initialFavorited }: FavoriteButtonProps)
     const supabase = createClient();
 
     try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
       if (isFavorited) {
         // Remove from favorites
         const { error } = await supabase
           .from("favorites")
           .delete()
-          .eq("pet_id", petId);
+          .eq("pet_id", petId)
+          .eq("user_id", user.id);
 
         if (!error) {
           setIsFavorited(false);
@@ -31,6 +35,7 @@ export function FavoriteButton({ petId, initialFavorited }: FavoriteButtonProps)
       } else {
         // Add to favorites
         const { error } = await supabase.from("favorites").insert({
+          user_id: user.id,
           pet_id: petId,
         });
 

@@ -102,7 +102,7 @@ export function UserNav({ user, profile }: UserNavProps) {
               我的申请
             </Link>
             <Link
-              href="/my-pets"
+              href="/dashboard/my-pets"
               className="block px-3 py-2 text-sm rounded-md hover:bg-accent transition-colors"
               onClick={() => setIsOpen(false)}
             >

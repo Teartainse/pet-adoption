@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardContent, Badge, Button } from "@/components/ui";
 import { formatDistanceToNow } from "date-fns";
@@ -18,17 +19,21 @@ export default async function MessagesPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
+  if (!user) {
+    redirect("/login?redirectTo=/dashboard/messages");
+  }
+
   const { data: messages } = await supabase
     .from("messages")
     .select("*")
-    .eq("receiver_id", user!.id)
+    .eq("receiver_id", user.id)
     .order("created_at", { ascending: false });
 
   const typeMap: Record<string, { label: string; icon: string }> = {
-    application_received: { label: "新申请", icon: "📋" },
-    application_approved: { label: "申请通过", icon: "✅" },
-    application_rejected: { label: "申请拒绝", icon: "❌" },
-    system: { label: "系统通知", icon: "🔔" },
+    notification: { label: "通知", icon: "🔔" },
+    application_update: { label: "申请更新", icon: "📋" },
+    system: { label: "系统通知", icon: "⚙️" },
+    chat: { label: "消息", icon: "💬" },
   };
 
   return (

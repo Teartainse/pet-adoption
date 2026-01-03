@@ -298,7 +298,7 @@ export default async function PetDetailPage({ params }: PetDetailPageProps) {
                 </>
               )}
               {isOwner && (
-                <Link href={`/my-pets/${pet.id}/edit`} className="flex-1">
+                <Link href={`/dashboard/my-pets/${pet.id}/edit`} className="flex-1">
                   <Button variant="outline" className="w-full" size="lg">
                     编辑宠物信息
                   </Button>

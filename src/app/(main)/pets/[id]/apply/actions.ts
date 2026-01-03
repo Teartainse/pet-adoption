@@ -14,16 +14,21 @@ export async function submitApplication(formData: FormData) {
     return { error: "请先登录" };
   }
 
+  // 获取用户资料
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("full_name")
+    .eq("id", user.id)
+    .single();
+
   const petId = formData.get("petId") as string;
-  const questionnaire = {
-    living_situation: formData.get("living_situation"),
-    has_experience: formData.get("has_experience") === "true",
-    other_pets: formData.get("other_pets"),
-    work_schedule: formData.get("work_schedule"),
-    reason: formData.get("reason"),
-    contact_phone: formData.get("contact_phone"),
-    contact_wechat: formData.get("contact_wechat"),
-  };
+  const living_situation = formData.get("living_situation") as string;
+  const has_experience = formData.get("has_experience") === "true";
+  const other_pets = formData.get("other_pets") as string;
+  const work_schedule = formData.get("work_schedule") as string;
+  const reason = formData.get("reason") as string;
+  const contact_phone = formData.get("contact_phone") as string;
+  const contact_wechat = formData.get("contact_wechat") as string;
 
   // 检查是否已申请
   const { data: existingApplication } = await supabase
@@ -60,7 +65,17 @@ export async function submitApplication(formData: FormData) {
   const { error } = await supabase.from("adoption_applications").insert({
     pet_id: petId,
     applicant_id: user.id,
-    questionnaire,
+    publisher_id: pet.publisher_id,
+    applicant_name: profile?.full_name || user.email?.split("@")[0] || "匿名用户",
+    applicant_email: user.email,
+    living_situation,
+    has_other_pets: !!other_pets,
+    other_pets_description: other_pets || null,
+    work_schedule,
+    experience_with_pets: has_experience ? "有经验" : "无经验",
+    reason_for_adoption: reason,
+    applicant_phone: contact_phone,
+    notes: contact_wechat ? `微信: ${contact_wechat}` : null,
     status: "pending",
   });
 
@@ -72,10 +87,11 @@ export async function submitApplication(formData: FormData) {
   // 发送通知给发布者
   await supabase.from("messages").insert({
     receiver_id: pet.publisher_id,
-    type: "application",
+    sender_id: user.id,
+    type: "notification",
     title: "收到新的领养申请",
     content: `有用户申请领养您发布的宠物`,
-    data: { pet_id: petId, applicant_id: user.id },
+    related_pet_id: petId,
   });
 
   revalidatePath(`/pets/${petId}`);
