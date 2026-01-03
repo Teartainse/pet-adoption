@@ -188,14 +188,14 @@ body {
   outline-offset: 2px;
 }
 
-/* 链接样式 */
-a {
+/* 链接样式 - 仅对没有明确颜色类的链接生效 */
+a:not([class*="text-"]) {
   color: var(--primary);
   text-decoration: none;
   transition: color 0.2s;
 }
 
-a:hover {
+a:not([class*="text-"]):hover {
   color: var(--primary-600, #df5f0a);
 }
 
